@@ -1,0 +1,16 @@
+// Apps on the desk.
+
+// app "name" cmd="..." icon="..." desc="..." when="git" cwd="home"
+// (cmd defaults to the name; when= suggests it in matching directories)
+
+// app "claude" icon="✻" desc="Claude Code: AI pair programmer" tags="ai assistant code"
+// app "lazygit" icon="⎇" desc="Git, staged and committed with a TUI" tags="git vcs" when="git"
+// app "glow" icon="≡" desc="Read markdown here" tags="markdown docs"
+// app "python" icon="λ" cmd="python3" desc="Python REPL" tags="repl" when="python"
+// app "node" icon="λ" desc="Node.js REPL" tags="repl javascript" when="node"
+// app "man tmux" icon="?" desc="The tmux manual" tags="help docs"
+// app "shell" icon="$" cmd="" desc="A plain shell" tags="terminal"
+
+app "htop" icon="◔" desc="Processes, busiest first" tags="cpu processes monitor top"
+app "ncdu" icon="◕" desc="What's using disk space here" tags="disk space usage"
+app "btop" icon="◔" desc="Resource monitor with graphs" tags="cpu memory monitor"

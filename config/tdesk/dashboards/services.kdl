@@ -1,0 +1,12 @@
+// On Linux, the services widget shows the units listed in $SERVICES_UNITS
+// (prefix user: for a user unit). Set it with `tmux setenv -g`.
+
+dashboard "services" icon="⚙" desc="Services, containers and listening ports" {
+    row {
+        pane widget="services"
+        col {
+            pane widget="containers" requires="podman"
+            pane widget="ports"
+        }
+    }
+}

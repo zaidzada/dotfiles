@@ -1,0 +1,20 @@
+dashboard "sys" icon="◔" desc="System monitor: info, network, updates and notes | processes and disk" {
+    row {
+        // Each widget sized to fit its lines
+        col size="40%" {
+            pane widget="sysinfo" size=5
+            pane widget="net" size=7
+            // The count and the first several packages
+            pane widget="updates" size=10
+            // One notes file per tmux session, saved on every change so
+            // notes survive the session being killed
+            pane title="notes" focus=#true cmd=#"mkdir -p "${XDG_DATA_HOME:-$HOME/.local/share}/scratchpad" && vim -c 'autocmd TextChanged,InsertLeave,FocusLost <buffer> silent update' "${XDG_DATA_HOME:-$HOME/.local/share}/scratchpad/$(tmux display -p '#S').md""#
+        }
+        col {
+            // Busiest processes first
+            pane title="cpu" cmd="htop -s PERCENT_CPU" fallback="top -o cpu"
+            // Room for a few filesystems
+            pane widget="disk" size=8
+        }
+    }
+}

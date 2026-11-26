@@ -1,0 +1,28 @@
+// Projects on desk
+//
+// project "name" path="~/dir"                   opens a shell there
+// project "name" path="~/dir" dashboard="dev"   builds that dashboard there,
+//                                               in a session named after it
+// projects dashboard="dev" { project ... }      a group sharing a dashboard
+
+// project "alm773" path="~/projects/alm773"
+// project "Brewlet" path="~/projects/Brewlet"
+// project "bustani" path="~/projects/bustani"
+// project "cci" path="~/projects/cci"
+// project "cranium" path="~/projects/cranium"
+// project "ds004884" path="~/projects/ds004884"
+// project "ds005574" path="~/projects/ds005574"
+// project "guitar-tuner" path="~/projects/guitar-tuner"
+// project "humor" path="~/projects/humor"
+// project "huthlab-website" path="~/projects/huthlab-website"
+// project "ode-lm" path="~/projects/ode-lm"
+// project "pycortex" path="~/projects/pycortex"
+// project "rawr" path="~/projects/rawr"
+// project "refcheck" path="~/projects/refcheck"
+// project "sbar" path="~/projects/sbar"
+// project "stimulidb" path="~/projects/stimulidb"
+// project "udon-vids" path="~/projects/udon-vids"
+// project "website" path="~/projects/website"
+
+project "tdesk" path="~/projects/tdesk" dashboard="code"
+project "dotfiles" path="~/projects/dotfiles" dashboard="code"

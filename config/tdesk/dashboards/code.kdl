@@ -1,0 +1,7 @@
+// Three floats side by side over an empty pane. Percentages scale with the
+// window; plain numbers are cells. Sizes include the border.
+dashboard "code" icon="▦" desc="sbar | shell | shell, floating" {
+    float cmd="sbar"   x="1%"  y="2%" width="20%" height="96%"
+    float              x="21%" y="2%" width="44%" height="96%"
+    float              x="65%" y="2%" width="33%" height="96%" focus=#true
+}
