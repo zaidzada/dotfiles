@@ -21,3 +21,5 @@ font-family = Menlo
 font-style = Regular
 font-size = 13
 
+# Bounce the Dock icon only when unfocused; disable all audio and system alerts
+bell-features = attention,no-system,no-audio,title
