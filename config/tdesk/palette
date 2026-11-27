@@ -1,4 +1,4 @@
-# Entries for the tmux command palette (prefix p, see palette.zsh).
+# tmux commands for tdesk's `>` mode (palette in config.kdl).
 # One per line: label | key | tmux command
 # The key is only shown, not looked up: prefix keys are written bare (c), keys
 # bound without the prefix take a root: prefix (root:M-S). Leave it blank for
