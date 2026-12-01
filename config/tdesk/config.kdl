@@ -4,7 +4,3 @@
 
 // Pinned at the top of the desk; number keys 1-9 open them. ^F in tdesk
 // adds and removes favorites too.
-// favorites "claude" "sys"
-
-// tmux commands for the `>` mode
-palette "~/.config/tdesk/palette"
