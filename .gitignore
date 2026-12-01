@@ -13,7 +13,6 @@
 /config/zsh/.zsh_sessions
 /config/zsh/*.local
 
-/config/tdesk/apps.kdl
-/config/tdesk/projects.kdl
+/config/tdesk/*.local.kdl
 
 .DS_STORE

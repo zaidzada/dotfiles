@@ -1,6 +1,2 @@
-// tdesk settings. Every *.kdl file in this folder and in dashboards/ is
-// read, config.kdl first. See ~/projects/tdesk/examples/config.kdl for every
-// option, and run `tdesk check` after editing.
-
-// Pinned at the top of the desk; number keys 1-9 open them. ^F in tdesk
-// adds and removes favorites too.
+// tdesk settings.
+// try `tdesk init config`
