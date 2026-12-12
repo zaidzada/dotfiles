@@ -1,37 +1,31 @@
-brew "coreutils"
 brew "exiftool"
 brew "ffmpeg"
-brew "fzf"
 brew "htop"
 brew "imagemagick"
-# brew "jq"
+brew "jq"
 brew "pandoc"
-# brew "ripgrep"
-# brew "texlive"
 brew "tmux"
 brew "tree"
 brew "uv"
+brew "jinja2-cli"
 brew "yt-dlp"
 
-# cask "adobe-digital-editions"
-# cask "brewlet"
-cask "calibre"
-# cask "gimp"
+cask "claude"
+cask "claude-code"
+cask "google-gemini"
 cask "google-chrome"
 cask "iina"
 cask "inkscape"
-# cask "kid3"
-# cask "miniconda"
-# cask "musescore"
-# cask "openemu"
-# cask "discord"
-# cask "sf-symbols"
-# cask "steam"
 cask "visual-studio-code"
+cask "zoom"
 cask "zotero"
+cask "mullvad-vpn"
+# cask "kid3"
 
 # Download through app store when possible:
-# AdGuard for Safari, Hush
+
+# AdGuard for Safari
+# Hush
 # WhatsApp
 # Slack
 # Reeder 5
