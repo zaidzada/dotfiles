@@ -48,6 +48,13 @@ if has('clipboard')
     set clipboard^=unnamed,unnamedplus
 endif
 
+if &term =~# '^\(screen\|tmux\)'
+    let &t_BE = "\e[?2004h"
+    let &t_BD = "\e[?2004l"
+    let &t_PS = "\e[200~"
+    let &t_PE = "\e[201~"
+endif
+
 " Status bar settings
 set laststatus=2        " Always display a status bar
 set ruler               " Display current cursor position in status bar
@@ -298,6 +305,15 @@ nnoremap <leader>vv :source $MYVIMRC<CR>
 " > Color scheme
 " -----------------------------------------------------------------------------
 
+if empty(&t_RB)
+  let &t_RB = "\e]11;?\e\\"
+endif
+
+if empty(&t_fe)
+  let &t_fe = "\e[?1004h"
+  let &t_fd = "\e[?1004l"
+endif
+
 function! s:ApplyTheme() abort
   if &background ==# 'light'
     colorscheme onehalflight
@@ -306,22 +322,12 @@ function! s:ApplyTheme() abort
   endif
 endfunction
 
-function! s:PollTmuxTheme() abort
-  if exists('$TMUX')
-    let l:theme = trim(system('tmux display-message -p "#{client_theme}"'))
-    if (l:theme ==# 'light' || l:theme ==# 'dark') && &background !=# l:theme
-      let &background = l:theme
-    endif
-  endif
-endfunction
-
-augroup SyncOneHalfColorscheme
+augroup AutoTheme
   autocmd!
-  autocmd VimEnter * call s:PollTmuxTheme() | call s:ApplyTheme()
-  autocmd FocusGained,VimResume * call s:PollTmuxTheme()
   autocmd OptionSet background call s:ApplyTheme()
+  autocmd TermResponseAll background call s:ApplyTheme()
+  autocmd FocusGained,VimResume * if !empty(&t_RB) | call echoraw(&t_RB) | endif
 augroup END
-
 
 " -----------------------------------------------------------------------------
 " > Functions
