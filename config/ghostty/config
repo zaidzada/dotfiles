@@ -1,25 +1,6 @@
-# attach to the "main" tmux session, creating it if it doesn't exist. Start it
-# from a login zsh so the tmux server gets the env from zshenv and zprofile
-initial-command = /bin/zsh -lc "exec /opt/homebrew/bin/tmux new-session -A -s main"
-
-# macOS: make Option act as Alt, for M- bindings in tmux
-macos-option-as-alt = left
+# Send plain ESC instead of CSI u (^[[91;5u) so Ctrl-[ enters vi normal mode
+# in zsh instead of triggering undo (`u`) and clearing the line.
+keybind = ctrl+[=text:\x1b
 
 # set theme
 theme = light:One Half Light,dark:One Half Dark
-
-# Defaults, shown for clarity: programs may write the clipboard (OSC 52),
-# reading it asks first
-clipboard-write = allow
-clipboard-read = ask
-
-# don't confirm closing
-confirm-close-surface = false
-
-# set font
-font-family = Menlo
-font-style = Regular
-font-size = 13
-
-# Bounce the Dock icon only when unfocused; disable all audio and system alerts
-bell-features = attention,no-system,no-audio,title
