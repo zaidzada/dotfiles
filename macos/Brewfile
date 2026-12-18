@@ -1,3 +1,4 @@
+brew "bat"
 brew "exiftool"
 brew "ffmpeg"
 brew "htop"
