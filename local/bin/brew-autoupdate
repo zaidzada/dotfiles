@@ -1,0 +1,271 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# brew-autoupdate
+# Automatically updates Homebrew and upgrades formulae, cleans up old versions,
+# and notifies via macOS Notification Center only when formulae are upgraded,
+# non-self-updating casks are outdated, or an error occurs.
+# ==============================================================================
+
+set -uo pipefail
+
+export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/local/sbin:/usr/bin:/bin:/usr/sbin:/sbin:${PATH:-}"
+export HOMEBREW_NO_AUTO_UPDATE=1
+export HOMEBREW_NO_ENV_HINTS=1
+
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}"
+LOG_FILE="$STATE_DIR/brew-autoupdate.log"
+MAX_LOG_BYTES=524288 # 512 KiB
+LOCK_DIR="${TMPDIR:-/tmp}/brew-autoupdate.lock"
+DRY_RUN=0
+
+for arg in "$@"; do
+    case "$arg" in
+        --dry-run)
+            DRY_RUN=1
+            ;;
+        -h|--help)
+            echo "Usage: $(basename "$0") [--dry-run]"
+            exit 0
+            ;;
+        *)
+            echo "Unknown argument: $arg" >&2
+            exit 2
+            ;;
+    esac
+done
+
+mkdir -p "$STATE_DIR"
+
+# Rotate log if it exceeds MAX_LOG_BYTES
+if [[ -f "$LOG_FILE" ]]; then
+    log_size=$(stat -f%z "$LOG_FILE" 2>/dev/null || echo 0)
+    if (( log_size > MAX_LOG_BYTES )); then
+        mv -f "$LOG_FILE" "${LOG_FILE}.old"
+    fi
+fi
+
+notify() {
+    local title="$1"
+    local subtitle="$2"
+    local body="$3"
+
+    if (( DRY_RUN )); then
+        echo "[dry-run] Notification: [$title] $subtitle — $body"
+        return 0
+    fi
+
+    if command -v osascript >/dev/null 2>&1; then
+        osascript - "$title" "$subtitle" "$body" <<'EOF' || true
+on run argv
+    display notification (item 3 of argv) with title (item 1 of argv) subtitle (item 2 of argv)
+end run
+EOF
+    fi
+}
+
+pluralize() {
+    local count="$1"
+    local singular="$2"
+    local plural="$3"
+    if (( count == 1 )); then
+        printf '%s' "$singular"
+    else
+        printf '%s' "$plural"
+    fi
+}
+
+format_list() {
+    local max_items=6
+    local total=$#
+    local out=""
+    local i=0
+    local item
+
+    for item in "$@"; do
+        i=$((i + 1))
+        if (( i > max_items )); then
+            out="${out} (+$((total - max_items)) more)"
+            break
+        fi
+        if (( i == 1 )); then
+            out="$item"
+        else
+            out="${out}, ${item}"
+        fi
+    done
+
+    printf '%s' "$out"
+}
+
+wait_for_network() {
+    local attempts=12
+    local delay=5
+    local i
+
+    for (( i = 1; i <= attempts; i++ )); do
+        if curl -fsSI --max-time 5 https://formulae.brew.sh >/dev/null 2>&1; then
+            return 0
+        fi
+        if (( i < attempts )); then
+            sleep "$delay"
+        fi
+    done
+
+    return 1
+}
+
+acquire_lock() {
+    if mkdir "$LOCK_DIR" 2>/dev/null; then
+        printf '%s\n' "$$" > "$LOCK_DIR/pid"
+        return 0
+    fi
+
+    if [[ -f "$LOCK_DIR/pid" ]]; then
+        local existing_pid
+        existing_pid=$(cat "$LOCK_DIR/pid" 2>/dev/null || true)
+        if [[ -n "$existing_pid" ]] && kill -0 "$existing_pid" 2>/dev/null; then
+            echo "Another brew-autoupdate instance (PID $existing_pid) is already running; skipping."
+            return 1
+        fi
+    fi
+
+    # Stale lock; clean up and retry once
+    rm -rf "$LOCK_DIR"
+    if mkdir "$LOCK_DIR" 2>/dev/null; then
+        printf '%s\n' "$$" > "$LOCK_DIR/pid"
+        return 0
+    fi
+
+    echo "Could not acquire lock at $LOCK_DIR; skipping."
+    return 1
+}
+
+run() {
+    echo "=== $(date '+%Y-%m-%d %H:%M:%S') ==="
+
+    if ! command -v brew >/dev/null 2>&1; then
+        echo "Error: brew not found in PATH ($PATH)."
+        notify "Homebrew Auto-Update" "Update failed" "brew executable not found. See $LOG_FILE"
+        return 1
+    fi
+
+    if ! acquire_lock; then
+        return 0
+    fi
+    trap 'rm -rf "$LOCK_DIR"' EXIT
+    trap 'rm -rf "$LOCK_DIR"; exit 130' INT
+    trap 'rm -rf "$LOCK_DIR"; exit 143' TERM
+
+    if ! wait_for_network; then
+        echo "Network unavailable after waiting; skipping run."
+        return 0
+    fi
+
+    echo "Running: brew update"
+    if ! brew update; then
+        echo "Error: brew update failed."
+        notify "Homebrew Auto-Update" "Update failed" "brew update failed. See ~/.local/state/brew-autoupdate.log"
+        return 1
+    fi
+
+    local -a before_formulae=()
+    local line
+    while IFS= read -r line; do
+        [[ -n "$line" ]] && before_formulae+=("$line")
+    done < <(brew outdated --formula --quiet)
+
+    local had_upgrade_error=0
+    local -a upgraded_formulae=()
+
+    if (( ${#before_formulae[@]} > 0 )); then
+        echo "Outdated formulae (${#before_formulae[@]}): ${before_formulae[*]}"
+        if (( DRY_RUN )); then
+            echo "[dry-run] Would run: brew upgrade --formula"
+            upgraded_formulae=("${before_formulae[@]}")
+        else
+            echo "Running: brew upgrade --formula"
+            if ! brew upgrade --formula; then
+                had_upgrade_error=1
+                echo "Error: brew upgrade --formula exited with an error."
+            fi
+
+            local remaining_list
+            remaining_list=$(brew outdated --formula --quiet)
+            local pkg
+            for pkg in "${before_formulae[@]}"; do
+                if ! printf '%s\n' "$remaining_list" | grep -Fxq "$pkg"; then
+                    upgraded_formulae+=("$pkg")
+                fi
+            done
+        fi
+    else
+        echo "All formulae are up to date."
+    fi
+
+    if (( ! had_upgrade_error )); then
+        if (( DRY_RUN )); then
+            echo "[dry-run] Would run: brew cleanup"
+        else
+            echo "Running: brew cleanup"
+            brew cleanup || echo "Warning: brew cleanup returned a non-zero status."
+        fi
+    fi
+
+    local -a outdated_casks=()
+    while IFS= read -r line; do
+        [[ -n "$line" ]] && outdated_casks+=("$line")
+    done < <(brew outdated --cask --quiet)
+
+    if (( ${#outdated_casks[@]} > 0 )); then
+        echo "Outdated casks (${#outdated_casks[@]}): ${outdated_casks[*]}"
+    else
+        echo "No outdated non-self-updating casks."
+    fi
+
+    if (( had_upgrade_error )); then
+        local err_body="brew upgrade failed. See ~/.local/state/brew-autoupdate.log"
+        if (( ${#upgraded_formulae[@]} > 0 )); then
+            err_body="Partial upgrade ($(format_list "${upgraded_formulae[@]}")). See ~/.local/state/brew-autoupdate.log"
+        fi
+        notify "Homebrew Auto-Update" "Upgrade failed" "$err_body"
+        return 1
+    fi
+
+    local n_up=${#upgraded_formulae[@]}
+    local n_casks=${#outdated_casks[@]}
+
+    if (( n_up > 0 && n_casks > 0 )); then
+        local up_str cask_str
+        up_str=$(format_list "${upgraded_formulae[@]}")
+        cask_str=$(format_list "${outdated_casks[@]}")
+        notify \
+            "Homebrew Auto-Update" \
+            "Upgraded $n_up $(pluralize "$n_up" formula formulae) · $n_casks $(pluralize "$n_casks" cask casks) outdated" \
+            "Upgraded: $up_str | Casks: $cask_str"
+    elif (( n_up > 0 )); then
+        local up_str
+        up_str=$(format_list "${upgraded_formulae[@]}")
+        notify \
+            "Homebrew Auto-Update" \
+            "Upgraded $n_up $(pluralize "$n_up" formula formulae)" \
+            "$up_str"
+    elif (( n_casks > 0 )); then
+        local cask_str
+        cask_str=$(format_list "${outdated_casks[@]}")
+        notify \
+            "Homebrew Auto-Update" \
+            "$n_casks outdated $(pluralize "$n_casks" cask casks)" \
+            "Run brew upgrade --cask: $cask_str"
+    else
+        echo "Nothing changed; skipping notification."
+    fi
+
+    return 0
+}
+
+if [[ -t 1 ]]; then
+    run 2>&1 | tee -a "$LOG_FILE"
+    exit "${PIPESTATUS[0]}"
+else
+    run >> "$LOG_FILE" 2>&1
+fi

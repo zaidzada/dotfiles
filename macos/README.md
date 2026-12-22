@@ -10,6 +10,7 @@ Setup checklist and macOS-specific configuration files.
 | `Brewfile` | Homebrew formulae, casks, and App Store app list | `brew bundle` |
 | `DefaultKeyBinding.dict` | Emacs-style Cocoa text key bindings | `~/Library/KeyBindings/` (copy) |
 | `Colors/` | Custom macOS Color Picker palettes (`.clr`) | `~/Library/Colors/` |
+| `LaunchAgents/` | User LaunchAgents (`com.zada.brew-autoupdate.plist`) | `~/Library/LaunchAgents/` |
 | `Terminal/` | Terminal.app profile (`_zz.terminal`) | Import in Terminal.app |
 
 ## New Mac Checklist
@@ -51,6 +52,12 @@ Setup checklist and macOS-specific configuration files.
   ```sh
   mkdir -p ~/Library/Colors
   cp macos/Colors/*.clr ~/Library/Colors/
+  ```
+- [ ] Install and load user LaunchAgents (auto-updates Homebrew formulae daily at 9:00 AM, logs to `~/.local/state/brew-autoupdate.log`):
+  ```sh
+  mkdir -p ~/Library/LaunchAgents
+  sed "s|__HOME__|$HOME|g" macos/LaunchAgents/com.zada.brew-autoupdate.plist > ~/Library/LaunchAgents/com.zada.brew-autoupdate.plist
+  launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/com.zada.brew-autoupdate.plist
   ```
 - [ ] Import `macos/Terminal/_zz.terminal` (if using Terminal.app)
 - [ ] Enable Touch ID for `sudo` (uses `sudo_local` so it survives macOS updates):
