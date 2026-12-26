@@ -22,7 +22,7 @@ shopt -s checkwinsize
 export HISTFILESIZE=50000
 export HISTSIZE=50000
 export HISTCONTROL=ignoreboth:erasedups
-export HISTIGNORE='ls:ll:bg:fg:history'
+export HISTIGNORE='ls:ll:bg:fg:history:*KEY*:*TOKEN*:*SECRET*:*PASS*:*Authorization*:*Bearer*'
 export HISTTIMEFORMAT='%F %T '
 
 export PS1='$( [ $? -eq 0 ] && echo "●" || echo "○" ) \W \$ '

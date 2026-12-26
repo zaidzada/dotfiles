@@ -28,10 +28,6 @@ bkp() {
   cp "$1" "${1:h}/$(date +%Y%m%d_%s_)${1:t}";
 }
 
-recipe() {
-  pandoc -f html -t markdown_strict-escaped_line_breaks "https://www.plainoldrecipe.com/recipe?url=$1"
-}
-
 jd() {
   local base_dir="$HOME/.icloud"
 

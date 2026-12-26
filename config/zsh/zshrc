@@ -27,7 +27,8 @@ setopt hist_verify
 HISTSIZE=50000  # the number of items for the internal history list
 SAVEHIST=50000  # maximum number of items for the history file
 HISTFILE="${XDG_STATE_HOME:=$HOME/.local/state}/zsh/history"
-mkdir -p "$(dirname "$HISTFILE")"
+HISTORY_IGNORE='(export *(KEY|TOKEN|SECRET|PASS)*|*(KEY|TOKEN|SECRET|PASS)=*|curl *(-H|--header|-u|--user)*|*Authorization:*|*Bearer *)'
+mkdir -p -m 700 "$(dirname "$HISTFILE")"
 
 # Completion
 zmodload -i zsh/complist
@@ -35,7 +36,8 @@ if type brew &>/dev/null; then
   FPATH=$(brew --prefix)/share/zsh/site-functions:$FPATH
 fi
 autoload -Uz compinit
-compinit
+mkdir -p -m 700 "${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
+compinit -d "${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump"
 
 # Move via words like bash
 autoload -U select-word-style

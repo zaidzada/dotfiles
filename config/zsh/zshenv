@@ -25,6 +25,9 @@ export XDG_BIN_HOME="$HOME/.local/bin"
 # Set dotfile location
 export ZDOTDIR="$XDG_CONFIG_HOME/zsh"
 
+# Keep macOS Terminal.app from writing .zsh_sessions/ inside ZDOTDIR (this repo)
+export SHELL_SESSIONS_DISABLE=1
+
 # add XDG bin to PATH here rather than zprofile so non-login shells (e.g.
 # `ssh host cmd`, and the tmux server it starts) get it too. typeset -U drops
 # duplicate entries
