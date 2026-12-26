@@ -15,15 +15,15 @@ set packpath^=$XDG_DATA_HOME/vim,$XDG_CONFIG_HOME/vim
 set packpath+=$XDG_CONFIG_HOME/vim/after,$XDG_DATA_HOME/vim/after
 
 let g:netrw_home = $XDG_DATA_HOME."/vim"
-call mkdir($XDG_DATA_HOME."/vim/spell", 'p')
-set viewdir=$XDG_DATA_HOME/vim/view | call mkdir(&viewdir, 'p')
+call mkdir($XDG_DATA_HOME."/vim/spell", 'p', 0o700)
+set viewdir=$XDG_DATA_HOME/vim/view | call mkdir(&viewdir, 'p', 0o700)
 
 " Trailing // makes file names unique by encoding the full path
-call mkdir($XDG_CACHE_HOME."/vim/backup", 'p') | set backupdir=$XDG_CACHE_HOME/vim/backup//
-call mkdir($XDG_CACHE_HOME."/vim/swap",   'p') | set directory=$XDG_CACHE_HOME/vim/swap//
+call mkdir($XDG_CACHE_HOME."/vim/backup", 'p', 0o700) | set backupdir=$XDG_CACHE_HOME/vim/backup//
+call mkdir($XDG_CACHE_HOME."/vim/swap",   'p', 0o700) | set directory=$XDG_CACHE_HOME/vim/swap//
 
 if !has('nvim')
-    call mkdir($XDG_STATE_HOME."/vim", 'p')
+    call mkdir($XDG_STATE_HOME."/vim", 'p', 0o700)
     set viminfofile=$XDG_STATE_HOME/vim/viminfo
 endif
 
@@ -43,10 +43,12 @@ set lazyredraw          " Don't redraw when typing macros, commands, etc.
 
 set mouse=a
 
-" Yank, delete and put through the system clipboard
-if has('clipboard')
-    set clipboard^=unnamed,unnamedplus
-endif
+" System clipboard auto-sync disabled to avoid leaking deletes/changes into the
+" global clipboard; explicit <leader>y / <leader>p mappings are defined below.
+" Uncomment to restore auto-sync:
+" if has('clipboard')
+"     set clipboard^=unnamed,unnamedplus
+" endif
 
 if &term =~# '^\(screen\|tmux\)'
     let &t_BE = "\e[?2004h"
@@ -94,9 +96,19 @@ set colorcolumn=80      " Color the 80th column
 
 " Security and encryption
 set nomodeline          " Disable mode line for security reasons
+set backupskip+=/private/tmp/*,/tmp/*
 if !has('nvim')
-set cm=blowfish2        " Strong encryption (7.4.3+)
+    set cm=blowfish2    " Strong encryption (7.4.3+)
 endif
+
+" Avoid leaving swap, backup, undo, or viminfo artifacts for sensitive files
+augroup sensitive_files
+    autocmd!
+    autocmd BufNewFile,BufReadPre *.env,*.env.*,*.pem,*.key,*.p12,*secret*,*credentials*,/tmp/*,/private/tmp/*,/dev/shm/* setlocal noswapfile noundofile | set nobackup nowritebackup
+    if !has('nvim')
+        autocmd BufNewFile,BufReadPre *.env,*.env.*,*.pem,*.key,*.p12,*secret*,*credentials*,/tmp/*,/private/tmp/*,/dev/shm/* set viminfo=
+    endif
+augroup END
 
 " Display unprintable characters (whitespace), npbsp:  
 set list listchars=tab:»\ ,trail:·,precedes:·,extends:›,nbsp:⌴
@@ -148,6 +160,14 @@ augroup END
 " -----------------------------------------------------------------------------
 
 let mapleader = ","
+
+" System clipboard (explicit yank/put)
+nnoremap <leader>y "+y
+vnoremap <leader>y "+y
+nnoremap <leader>Y "+y$
+nnoremap <leader>p "+p
+nnoremap <leader>P "+P
+vnoremap <leader>p "+p
 
 " Toggle options
 nnoremap cos :setlocal spell!<CR>
