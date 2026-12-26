@@ -1,32 +1,34 @@
 # Binaries
 
-Useful scripts are checked in. On servers it's nice to install the latest 
-versions of binaries listed below.
+Useful scripts are checked in. On Linux servers without root access, install
+current releases from official release pages and verify SHA-256 checksums before
+marking binaries executable.
 
-## App Images
+## AppImages / Standalone Binaries
 
-Install these essentials without `sudo` privileges.
-
-```shell
-curl -Lo local/bin/tmux --create-dirs \
-    https://github.com/nelsonenzo/tmux-appimage/releases/download/3.2a/tmux.appimage
-chmod u+x lobal/bin/tmux
-```
+Install these without `sudo` privileges (check each release page for the latest
+version and corresponding `.sha256` checksum):
 
 ```shell
-curl -Lo local/bin/nvim --create-dirs \
-    https://github.com/neovim/neovim/releases/latest/download/nvim.appimage
+# Neovim (verify against sha256sum from https://github.com/neovim/neovim/releases)
+curl -fLo local/bin/nvim --create-dirs \
+    https://github.com/neovim/neovim/releases/latest/download/nvim-linux-x86_64.appimage
+curl -fLs https://github.com/neovim/neovim/releases/latest/download/nvim-linux-x86_64.appimage.sha256sum
+shasum -a 256 local/bin/nvim
 chmod u+x local/bin/nvim
 ```
+
+- **tmux:** Prefer your distro package manager or build a current release from
+  https://github.com/tmux/tmux/releases rather than unmaintained third-party AppImages.
+- **jq:** Download a current release and verify against `sha256sum.txt` from
+  https://github.com/jqlang/jq/releases.
 
 ## Other
 
 ```shell
-curl -OL https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
-shasum -a 256 Miniconda3*
-# Verify hash here https://docs.conda.io/en/latest/miniconda.html
-bash Miniconda3*
+curl -fOL https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
+shasum -a 256 Miniconda3-latest-Linux-x86_64.sh
+# Verify hash at https://docs.anaconda.com/miniconda/
+bash Miniconda3-latest-Linux-x86_64.sh
 # Use /home/$USER/.local/opt/miniconda3 as installation path
 ```
-
-- https://github.com/stedolan/jq/releases/download/jq-1.6/jq-linux64
