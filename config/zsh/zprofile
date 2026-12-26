@@ -20,8 +20,10 @@ export FZF_DEFAULT_OPTS='--color=16'
 
 # > XDG support
 
-# XDG bin is added to PATH in zshenv. Prepend it again here because macOS's
-# /etc/zprofile (path_helper) moves system dirs ahead of it in login shells
+# XDG bin is appended in zshenv. Prepend it ahead of system dirs here (after
+# macOS's /etc/zprofile path_helper), then zprofile.local runs `brew shellenv`
+# so Homebrew takes precedence over XDG bin for newer standard tools:
+#   Homebrew -> $XDG_BIN_HOME -> system dirs
 typeset -U path PATH
 path=("$XDG_BIN_HOME" $path)
 

@@ -28,11 +28,12 @@ export ZDOTDIR="$XDG_CONFIG_HOME/zsh"
 # Keep macOS Terminal.app from writing .zsh_sessions/ inside ZDOTDIR (this repo)
 export SHELL_SESSIONS_DISABLE=1
 
-# add XDG bin to PATH here rather than zprofile so non-login shells (e.g.
-# `ssh host cmd`, and the tmux server it starts) get it too. typeset -U drops
-# duplicate entries
+# Append XDG bin to PATH here so non-login shells (e.g. `ssh host cmd`, tmux,
+# scripts) can find custom tools without overriding Homebrew or system binaries.
+# Login shells place it after Homebrew and ahead of /usr/bin in zprofile;
+# typeset -U preserves its position in subshells.
 typeset -U path PATH
-path=("$XDG_BIN_HOME" $path)
+path+=("$XDG_BIN_HOME")
 
 # Load custom zshenv
 if [[ -f "$XDG_CONFIG_HOME"/zsh/zshenv.local ]]; then
