@@ -28,6 +28,6 @@
 	<integer>10</integer>
 
 	<key>StandardErrorPath</key>
-	<string>/tmp/com.zada.brew-autoupdate.err.log</string>
+	<string>__HOME__/.local/state/brew-autoupdate.err.log</string>
 </dict>
 </plist>
