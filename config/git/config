@@ -13,9 +13,6 @@
 # Misc settings
 [core]
     editor = vim
-    # zprofile exports LESS, which stops git adding its default FRX;
-    # uncomment to quit on short output again
-    # pager = less -FRX
 
 [push]
     default = simple
@@ -41,16 +38,16 @@
 [receive]
     fsckObjects = true
 
-# Optional: enable SSH commit & tag signing once your public key is added as a
+# Enable SSH commit & tag signing once your public key is added as a
 # Signing Key on GitHub (replace id_rsa.pub with id_ed25519.pub if you migrate).
-# [gpg]
-#     format = ssh
-# [user]
-#     signingkey = ~/.ssh/id_rsa.pub
-# [commit]
-#     gpgsign = true
-# [tag]
-#     gpgSign = true
+[gpg]
+    format = ssh
+[user]
+    signingkey = ~/.ssh/id_rsa.pub
+[commit]
+    gpgsign = true
+[tag]
+    gpgSign = true
 
 # -----------------------------------------------------------------------------
 # Aliases
